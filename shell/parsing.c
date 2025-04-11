@@ -1,4 +1,5 @@
 #include "parsing.h"
+#include "stdbool.h"
 
 // parses an argument of the command stream input
 static char *

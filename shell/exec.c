@@ -64,11 +64,9 @@ set_environ_vars(char **eargv, int eargc)
 static int
 open_redir_fd(char *file, int flags)
 {
-	// Your code here
-
-	return -1;
+	int nuevo_fd = open(file, flags);
+	return nuevo_fd;
 }
-
 // executes a command - does not return
 //
 // Hint:
@@ -86,13 +84,10 @@ exec_cmd(struct cmd *cmd)
 
 	switch (cmd->type) {
 	case EXEC:
-		// spawns a command
-		//
-		// Your code here
-		printf("Commands are not yet implemented\n");
-		_exit(-1);
+		e = (struct execcmd*) cmd;
+		execvp(e->argv[0], e->argv);
+		exit(-1);
 		break;
-
 	case BACK: {
 		// runs a command in background
 		//
@@ -110,7 +105,25 @@ exec_cmd(struct cmd *cmd)
 		// is greater than zero
 		//
 		// Your code here
-		printf("Redirections are not yet implemented\n");
+		int fd_redir;
+		r = (struct execcmd*) cmd;
+		if (strlen(r->out_file) > 0){
+			fd_redir = open_redir_fd(r->out_file, WRITE);
+			dup2(fd_redir, 1);
+		}
+
+		if (strlen(r->err_file) > 0){
+			fd_redir = open_redir_fd(r->err_file, WRITE);
+			dup2(fd_redir, 2);
+		}
+
+		if (strlen(r->in_file) > 0){
+			fd_redir = open_redir_fd(r->in_file, READ);
+			dup2(fd_redir, 0);
+		}
+
+		execvp(r->argv[0], r->argv);
+
 		_exit(-1);
 		break;
 	}
