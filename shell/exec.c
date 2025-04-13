@@ -1,4 +1,5 @@
 #include "exec.h"
+#include "parsing.h"
 
 // sets "key" with the key part of "arg"
 // and null-terminates it
@@ -64,7 +65,12 @@ set_environ_vars(char **eargv, int eargc)
 static int
 open_redir_fd(char *file, int flags)
 {
-	int nuevo_fd = open(file, flags);
+	int nuevo_fd;
+	if (flags & O_CREAT){
+		nuevo_fd = open(file, flags, S_IWUSR | S_IRUSR);
+	} else {
+		nuevo_fd = open(file, flags);
+	}
 	return nuevo_fd;
 }
 // executes a command - does not return
@@ -87,58 +93,86 @@ exec_cmd(struct cmd *cmd)
 		e = (struct execcmd*) cmd;
 		execvp(e->argv[0], e->argv);
 		exit(-1);
-		break;
 	case BACK: {
 		// runs a command in background
 		//
 		// Your code here
 		printf("Background process are not yet implemented\n");
 		_exit(-1);
-		break;
 	}
 
 	case REDIR: {
-		// changes the input/output/stderr flow
-		//
-		// To check if a redirection has to be performed
-		// verify if file name's length (in the execcmd struct)
-		// is greater than zero
-		//
-		// Your code here
 		int fd_redir;
 		r = (struct execcmd*) cmd;
 		if (strlen(r->out_file) > 0){
-			fd_redir = open_redir_fd(r->out_file, WRITE);
+			fd_redir = open_redir_fd(r->out_file,O_CREAT | O_WRONLY | O_TRUNC);
+			if (fd_redir < 0) exit(-1);
 			dup2(fd_redir, 1);
 		}
 
-		if (strlen(r->err_file) > 0){
-			fd_redir = open_redir_fd(r->err_file, WRITE);
+		if (strlen(r->err_file) > 0) {
+			if (strcmp(r->err_file, "&1") == 0){
+				dup2(STDOUT_FILENO, STDERR_FILENO);
+			} else {
+				fd_redir = open_redir_fd(r->err_file, O_CREAT | O_WRONLY | O_TRUNC);
+				if (fd_redir < 0) exit(-1);
+				dup2(fd_redir, STDERR_FILENO);
+			}
 			dup2(fd_redir, 2);
 		}
 
 		if (strlen(r->in_file) > 0){
-			fd_redir = open_redir_fd(r->in_file, READ);
-			dup2(fd_redir, 0);
+			fd_redir = open_redir_fd(r->in_file, O_RDONLY);
+			if (fd_redir < 0) exit(-1);
+			dup2(fd_redir, STDIN_FILENO);
 		}
+		close(fd_redir);
 
 		execvp(r->argv[0], r->argv);
-
-		_exit(-1);
-		break;
+		perror("execvp failed");
+		exit(-1);
 	}
 
 	case PIPE: {
 		// pipes two commands
 		//
 		// Your code here
-		printf("Pipes are not yet implemented\n");
-
 		// free the memory allocated
 		// for the pipe tree structure
-		free_command(parsed_pipe);
+		int fd[2];
+		p = (struct pipecmd*) cmd;
+		struct execcmd *nuevo;
 
+		pipe(fd);
+		pid_t pid_izq = fork();
+		pid_t pid_der;
+
+		if (pid_izq == 0){
+			//hijo "izquiedo"
+			close(fd[READ]);
+			dup2(fd[WRITE], WRITE);
+			nuevo = (struct execcmd*) p->leftcmd;
+			execvp(nuevo->argv[0],nuevo->argv);
+			close(fd[WRITE]);
+			exit(-1);
+		}
+			//padre
+		pid_der = fork();
+		if (pid_der == 0){
+			//hijo "derecho"
+			close(fd[WRITE]);
+			dup2(fd[READ], READ);
+			exec_cmd(parse_line(p->rightcmd->scmd));
+			close(fd[READ]);
+			exit(-1);
+		}
+		close(fd[READ]);
+		close(fd[WRITE]);
+		waitpid(pid_izq, NULL, 0);
+		waitpid(pid_der, NULL, 0);
+		//free_command(parsed_pipe);
 		break;
-	}
+		}
 	}
 }
+
