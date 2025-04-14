@@ -93,12 +93,14 @@ exec_cmd(struct cmd *cmd)
 		e = (struct execcmd*) cmd;
 		execvp(e->argv[0], e->argv);
 		exit(-1);
+		break;
 	case BACK: {
 		// runs a command in background
 		//
 		// Your code here
 		printf("Background process are not yet implemented\n");
-		_exit(-1);
+		exit(-1);
+		break;
 	}
 
 	case REDIR: {
@@ -131,6 +133,7 @@ exec_cmd(struct cmd *cmd)
 		execvp(r->argv[0], r->argv);
 		perror("execvp failed");
 		exit(-1);
+		break;
 	}
 
 	case PIPE: {
@@ -141,7 +144,7 @@ exec_cmd(struct cmd *cmd)
 		// for the pipe tree structure
 		int fd[2];
 		p = (struct pipecmd*) cmd;
-		struct execcmd *nuevo;
+		//struct execcmd *nuevo;
 
 		pipe(fd);
 		pid_t pid_izq = fork();
@@ -151,9 +154,10 @@ exec_cmd(struct cmd *cmd)
 			//hijo "izquiedo"
 			close(fd[READ]);
 			dup2(fd[WRITE], WRITE);
-			nuevo = (struct execcmd*) p->leftcmd;
-			execvp(nuevo->argv[0],nuevo->argv);
+			//nuevo = (struct execcmd*) p->leftcmd;
+			//execvp(nuevo->argv[0],nuevo->argv);
 			close(fd[WRITE]);
+			exec_cmd(p->leftcmd);
 			exit(-1);
 		}
 			//padre
@@ -162,15 +166,16 @@ exec_cmd(struct cmd *cmd)
 			//hijo "derecho"
 			close(fd[WRITE]);
 			dup2(fd[READ], READ);
-			exec_cmd(parse_line(p->rightcmd->scmd));
 			close(fd[READ]);
-			exit(-1);
+			exec_cmd(p->rightcmd);
+			exit(0);
 		}
+
 		close(fd[READ]);
 		close(fd[WRITE]);
 		waitpid(pid_izq, NULL, 0);
 		waitpid(pid_der, NULL, 0);
-		//free_command(parsed_pipe);
+		//free_command(cmd);
 		break;
 		}
 	}

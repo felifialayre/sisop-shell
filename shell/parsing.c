@@ -189,8 +189,12 @@ parse_line(char *buf)
 
 	char *right = split_line(buf, '|');
 
+	if (right[0] == END_STRING) return parse_cmd(buf);
+
 	l = parse_cmd(buf);
-	r = parse_cmd(right);
+	r = parse_line(right);
+
+	if (r == NULL || l == NULL) return NULL;
 
 	return pipe_cmd_create(l, r);
 }
