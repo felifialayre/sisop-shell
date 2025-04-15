@@ -104,7 +104,7 @@ char* construir_key_value(char* key, char* value){
 	int len_value = strlen(value);
 	int len_total = len_key + len_value + 2;
 
-	char* resultado = malloc(len_total);
+	char* resultado;
     if (resultado == NULL) return NULL;
 
     snprintf(resultado, len_total, "%s=%s", key, value);
@@ -115,16 +115,25 @@ char* construir_key_value(char* key, char* value){
 static char *
 expand_environ_var(char *arg)
 {
-	char* temp;
 	if (arg[0] != '$') return arg;
-	arg = arg + 1;
-	temp = getenv(arg);
 
-	if (temp != NULL){
-		strcpy(temp, construir_key_value(arg, temp));
+	char *env_name = arg + 1;
+	if (strcmp(env_name, "?") == 0) {
+		char *status_str;
+		snprintf(status_str, 12, "%d", status);
+		return status_str;
 	}
+	char *value = getenv(env_name);
 
-	return temp;
+	if (value == NULL) {
+		char *empty = calloc(1, sizeof(char));
+		return empty;
+	} else {
+		char *copy = calloc(strlen(value) + 1, sizeof(char));
+		if (copy == NULL) exit(1);
+		strcpy(copy, value);
+		return copy;
+	}
 }
 
 // parses one single command having into account:
@@ -136,7 +145,6 @@ parse_exec(char *buf_cmd)
 {
 	struct execcmd *c;
 	char *tok;
-	char *temp;
 	int idx = 0, argc = 0, eargc = 0;
 
 	c = (struct execcmd *) exec_cmd_create(buf_cmd);
@@ -156,7 +164,7 @@ parse_exec(char *buf_cmd)
 
 		tok = expand_environ_var(tok);
 
-		if (tok == NULL){
+		if (tok == NULL || strlen(tok) == 0) {
 			continue;
 		} else if (block_contains(tok, '=') >0){
 			c->eargv[eargc++] = tok;

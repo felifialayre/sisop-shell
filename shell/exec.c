@@ -49,7 +49,27 @@ get_environ_value(char *arg, char *value, int idx)
 static void
 set_environ_vars(char **eargv, int eargc)
 {
-	// Your code here
+	int index_equal;
+	char *key;
+	char *value;
+	for (int i = 0; i < eargc; i++) {
+		//Buscamos el signo '='
+		index_equal = block_contains(eargv[i], '=');
+
+		if (index_equal == -1) continue;
+
+		//Guardamos la clave de la variable de entorno
+		key = malloc(index_equal + 1);
+		get_environ_key(eargv[i], key);
+
+		//Guardamos el valor que se le asigna a la variable de entorno
+		value = malloc(strlen(eargv[i]) - index_equal + 2);
+		get_environ_value(eargv[i], value, index_equal);
+
+		setenv(key, value, 1);
+		free(key);
+		free(value);
+	}
 }
 
 // opens the file in which the stdin/stdout/stderr
@@ -91,6 +111,7 @@ exec_cmd(struct cmd *cmd)
 	switch (cmd->type) {
 	case EXEC:
 		e = (struct execcmd*) cmd;
+		set_environ_vars(e->eargv, e->eargc);
 		execvp(e->argv[0], e->argv);
 		exit(-1);
 		break;
