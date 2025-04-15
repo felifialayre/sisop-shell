@@ -158,6 +158,7 @@ exec_cmd(struct cmd *cmd)
 			//execvp(nuevo->argv[0],nuevo->argv);
 			close(fd[WRITE]);
 			exec_cmd(p->leftcmd);
+
 			exit(-1);
 		}
 			//padre
@@ -170,12 +171,12 @@ exec_cmd(struct cmd *cmd)
 			exec_cmd(p->rightcmd);
 			exit(0);
 		}
-
 		close(fd[READ]);
 		close(fd[WRITE]);
 		waitpid(pid_izq, NULL, 0);
 		waitpid(pid_der, NULL, 0);
-		//free_command(cmd);
+		free_command(cmd);
+		exit(0);
 		break;
 		}
 	}
