@@ -170,6 +170,7 @@ exec_cmd(struct cmd *cmd)
 
 		if (pid_izq == 0){
 			//hijo "izquiedo"
+			setpgid(0,0);
 			close(fd[READ]);
 			dup2(fd[WRITE], WRITE);
 			close(fd[WRITE]);
@@ -180,6 +181,7 @@ exec_cmd(struct cmd *cmd)
 			//padre
 		pid_der = fork();
 		if (pid_der == 0){
+			setpgid(0,0);
 			//hijo "derecho"
 			close(fd[WRITE]);
 			dup2(fd[READ], READ);

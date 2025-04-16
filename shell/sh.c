@@ -44,7 +44,7 @@ void handler(int sig){
 	pid = waitpid(0, &status, WNOHANG);
 
 	if (pid > 0){
-		int len = snprintf(buf, sizeof(buf), "==> terminado: PID=%d\n", pid);
+		int len = snprintf(buf, sizeof(buf), "==> terminado: PID=%d\n$", pid);
 		write(WRITE, buf, len);
 	}
 

@@ -44,9 +44,6 @@ run_cmd(char *cmd)
 		if (parsed->type != BACK){
 			setpgid(0,0);
 		}
-		//else{
-		//	setpgid(0,0);
-		//}
 
 		exec_cmd(parsed);
 	}
