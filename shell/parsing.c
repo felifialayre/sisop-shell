@@ -145,7 +145,7 @@ parse_exec(char *buf_cmd)
 {
 	struct execcmd *c;
 	char *tok;
-	int idx = 0, argc = 0, eargc = 0;
+	int idx = 0, argc = 0;
 
 	c = (struct execcmd *) exec_cmd_create(buf_cmd);
 
@@ -166,8 +166,6 @@ parse_exec(char *buf_cmd)
 
 		if (tok == NULL || strlen(tok) == 0) {
 			continue;
-		} else if (block_contains(tok, '=') >0){
-			c->eargv[eargc++] = tok;
 		} else{
 			c->argv[argc++] = tok;
 		}
@@ -176,7 +174,6 @@ parse_exec(char *buf_cmd)
 
 	c->argv[argc] = (char *) NULL;
 	c->argc = argc;
-	c->eargc = eargc;
 
 	return (struct cmd *) c;
 }
