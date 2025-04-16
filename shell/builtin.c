@@ -44,8 +44,12 @@ int cd(char *cmd) {
         path = getenv("HOME");
     }
 
-    if (chdir(path) == 0)
+    if (chdir(path) == 0) {
+	    char cwd[BUFLEN];
+	    if (getcwd(cwd, sizeof(cwd)) != NULL)
+	    	snprintf(prompt, sizeof prompt, "(%s)", cwd);
         return 1;
+	}
 
     return 0;
 }
