@@ -116,12 +116,9 @@ exec_cmd(struct cmd *cmd)
 		exit(-1);
 		break;
 	case BACK: {
-		// runs a command in background
-		//
-		// Your code here
-		printf("Background process are not yet implemented\n");
-		exit(-1);
-		break;
+		b = (struct backcmd*) cmd;
+		exec_cmd(b->c);
+		exit(0);
 	}
 
 	case REDIR: {
@@ -175,8 +172,6 @@ exec_cmd(struct cmd *cmd)
 			//hijo "izquiedo"
 			close(fd[READ]);
 			dup2(fd[WRITE], WRITE);
-			//nuevo = (struct execcmd*) p->leftcmd;
-			//execvp(nuevo->argv[0],nuevo->argv);
 			close(fd[WRITE]);
 			exec_cmd(p->leftcmd);
 

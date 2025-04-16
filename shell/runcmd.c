@@ -41,6 +41,12 @@ run_cmd(char *cmd)
 		// so it can be freed later
 		if (parsed->type == PIPE)
 			parsed_pipe = parsed;
+		if (parsed->type != BACK){
+			setpgid(0,0);
+		}
+		//else{
+		//	setpgid(0,0);
+		//}
 
 		exec_cmd(parsed);
 	}
@@ -57,12 +63,15 @@ run_cmd(char *cmd)
 	//
 	// Your code here
 
-	// waits for the process to finish
+	if (parsed->type == BACK){
+		print_back_info(parsed);
+	}else{
 	waitpid(p, &status, 0);
 
 	print_status_info(parsed);
 
 	free_command(parsed);
+	}
 
 	return 0;
 }
