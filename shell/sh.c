@@ -16,8 +16,6 @@ run_shell()
 	while ((cmd = read_line(prompt)) != NULL)
 		if (run_cmd(cmd) == EXIT_SHELL)
 			return;
-
-
 }
 
 // initializes the shell
@@ -36,22 +34,27 @@ init_shell()
 	}
 }
 
-void handler(int sig){
+void
+handler(int sig)
+{
 	int saved_errno = errno;
 	char buf[64];
 	pid_t pid;
 	int id_padre = getpid();
 	pid = waitpid(0, &status, WNOHANG);
 
-	if (pid > 0){
-		int len = snprintf(buf, sizeof(buf), "==> terminado: PID=%d\n$", pid);
+	if (pid > 0) {
+		int len =
+		        snprintf(buf, sizeof(buf), "==> terminado: PID=%d\n$", pid);
 		write(WRITE, buf, len);
 	}
 
 	errno = saved_errno;
 }
 
-void inicializar_handler(){
+void
+inicializar_handler()
+{
 	stack_t ss;
 	ss.ss_sp = malloc(SIGSTKSZ);
 	if (ss.ss_sp == NULL) {
@@ -81,8 +84,8 @@ main(void)
 {
 	init_shell();
 
-	//pid_t shell_pgid = getpid();
-	//setpgid(0, shell_pgid);
+	// pid_t shell_pgid = getpid();
+	// setpgid(0, shell_pgid);
 
 	inicializar_handler();
 

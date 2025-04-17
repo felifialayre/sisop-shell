@@ -99,23 +99,27 @@ parse_environ_var(struct execcmd *c, char *arg)
 // - remember to check the size of variable's value
 //		It could be greater than the current size of 'arg'
 //		If that's the case, you should realloc 'arg' to the new size.
-char* construir_key_value(char* key, char* value){
+char *
+construir_key_value(char *key, char *value)
+{
 	int len_key = strlen(key);
 	int len_value = strlen(value);
 	int len_total = len_key + len_value + 2;
 
-	char* resultado;
-    if (resultado == NULL) return NULL;
+	char *resultado;
+	if (resultado == NULL)
+		return NULL;
 
-    snprintf(resultado, len_total, "%s=%s", key, value);
-    return resultado;
+	snprintf(resultado, len_total, "%s=%s", key, value);
+	return resultado;
 }
 
 
 static char *
 expand_environ_var(char *arg)
 {
-	if (arg[0] != '$') return arg;
+	if (arg[0] != '$')
+		return arg;
 
 	char *env_name = arg + 1;
 	if (strcmp(env_name, "?") == 0) {
@@ -130,7 +134,8 @@ expand_environ_var(char *arg)
 		return empty;
 	} else {
 		char *copy = calloc(strlen(value) + 1, sizeof(char));
-		if (copy == NULL) exit(1);
+		if (copy == NULL)
+			exit(1);
 		strcpy(copy, value);
 		return copy;
 	}
@@ -166,10 +171,9 @@ parse_exec(char *buf_cmd)
 
 		if (tok == NULL || strlen(tok) == 0) {
 			continue;
-		} else{
+		} else {
 			c->argv[argc++] = tok;
 		}
-
 	}
 
 	c->argv[argc] = (char *) NULL;
@@ -177,7 +181,6 @@ parse_exec(char *buf_cmd)
 
 	return (struct cmd *) c;
 }
-
 
 
 // parses a command knowing that it contains the '&' char
@@ -225,12 +228,14 @@ parse_line(char *buf)
 
 	char *right = split_line(buf, '|');
 
-	if (right[0] == END_STRING) return parse_cmd(buf);
+	if (right[0] == END_STRING)
+		return parse_cmd(buf);
 
 	l = parse_cmd(buf);
 	r = parse_line(right);
 
-	if (r == NULL || l == NULL) return NULL;
+	if (r == NULL || l == NULL)
+		return NULL;
 
 	return pipe_cmd_create(l, r);
 }

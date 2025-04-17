@@ -53,16 +53,17 @@ set_environ_vars(char **eargv, int eargc)
 	char *key;
 	char *value;
 	for (int i = 0; i < eargc; i++) {
-		//Buscamos el signo '='
+		// Buscamos el signo '='
 		index_equal = block_contains(eargv[i], '=');
 
-		if (index_equal == -1) continue;
+		if (index_equal == -1)
+			continue;
 
-		//Guardamos la clave de la variable de entorno
+		// Guardamos la clave de la variable de entorno
 		key = malloc(index_equal + 1);
 		get_environ_key(eargv[i], key);
 
-		//Guardamos el valor que se le asigna a la variable de entorno
+		// Guardamos el valor que se le asigna a la variable de entorno
 		value = malloc(strlen(eargv[i]) - index_equal + 2);
 		get_environ_value(eargv[i], value, index_equal);
 
@@ -86,7 +87,7 @@ static int
 open_redir_fd(char *file, int flags)
 {
 	int nuevo_fd;
-	if (flags & O_CREAT){
+	if (flags & O_CREAT) {
 		nuevo_fd = open(file, flags, S_IWUSR | S_IRUSR);
 	} else {
 		nuevo_fd = open(file, flags);
@@ -110,40 +111,46 @@ exec_cmd(struct cmd *cmd)
 
 	switch (cmd->type) {
 	case EXEC:
-		e = (struct execcmd*) cmd;
+		e = (struct execcmd *) cmd;
 		set_environ_vars(e->eargv, e->eargc);
 		execvp(e->argv[0], e->argv);
 		exit(-1);
 		break;
 	case BACK: {
-		b = (struct backcmd*) cmd;
+		b = (struct backcmd *) cmd;
 		exec_cmd(b->c);
 		exit(0);
 	}
 
 	case REDIR: {
 		int fd_redir;
-		r = (struct execcmd*) cmd;
-		if (strlen(r->out_file) > 0){
-			fd_redir = open_redir_fd(r->out_file,O_CREAT | O_WRONLY | O_TRUNC);
-			if (fd_redir < 0) exit(-1);
+		r = (struct execcmd *) cmd;
+		if (strlen(r->out_file) > 0) {
+			fd_redir = open_redir_fd(r->out_file,
+			                         O_CREAT | O_WRONLY | O_TRUNC);
+			if (fd_redir < 0)
+				exit(-1);
 			dup2(fd_redir, 1);
 		}
 
 		if (strlen(r->err_file) > 0) {
-			if (strcmp(r->err_file, "&1") == 0){
+			if (strcmp(r->err_file, "&1") == 0) {
 				dup2(STDOUT_FILENO, STDERR_FILENO);
 			} else {
-				fd_redir = open_redir_fd(r->err_file, O_CREAT | O_WRONLY | O_TRUNC);
-				if (fd_redir < 0) exit(-1);
+				fd_redir = open_redir_fd(r->err_file,
+				                         O_CREAT | O_WRONLY |
+				                                 O_TRUNC);
+				if (fd_redir < 0)
+					exit(-1);
 				dup2(fd_redir, STDERR_FILENO);
 			}
 			dup2(fd_redir, 2);
 		}
 
-		if (strlen(r->in_file) > 0){
+		if (strlen(r->in_file) > 0) {
 			fd_redir = open_redir_fd(r->in_file, O_RDONLY);
-			if (fd_redir < 0) exit(-1);
+			if (fd_redir < 0)
+				exit(-1);
 			dup2(fd_redir, STDIN_FILENO);
 		}
 		close(fd_redir);
@@ -161,16 +168,16 @@ exec_cmd(struct cmd *cmd)
 		// free the memory allocated
 		// for the pipe tree structure
 		int fd[2];
-		p = (struct pipecmd*) cmd;
-		//struct execcmd *nuevo;
+		p = (struct pipecmd *) cmd;
+		// struct execcmd *nuevo;
 
 		pipe(fd);
 		pid_t pid_izq = fork();
 		pid_t pid_der;
 
-		if (pid_izq == 0){
-			//hijo "izquiedo"
-			setpgid(0,0);
+		if (pid_izq == 0) {
+			// hijo "izquiedo"
+			setpgid(0, 0);
 			close(fd[READ]);
 			dup2(fd[WRITE], WRITE);
 			close(fd[WRITE]);
@@ -178,11 +185,11 @@ exec_cmd(struct cmd *cmd)
 
 			exit(-1);
 		}
-			//padre
+		// padre
 		pid_der = fork();
-		if (pid_der == 0){
-			setpgid(0,0);
-			//hijo "derecho"
+		if (pid_der == 0) {
+			setpgid(0, 0);
+			// hijo "derecho"
 			close(fd[WRITE]);
 			dup2(fd[READ], READ);
 			close(fd[READ]);
@@ -196,7 +203,6 @@ exec_cmd(struct cmd *cmd)
 		free_command(cmd);
 		exit(0);
 		break;
-		}
+	}
 	}
 }
-

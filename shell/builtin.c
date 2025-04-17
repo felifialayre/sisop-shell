@@ -10,11 +10,10 @@
 int
 exit_shell(char *cmd)
 {
-    if (strcmp(cmd, "exit") == 0){
-        return true;
-    }
-    return false;
-
+	if (strcmp(cmd, "exit") == 0) {
+		return true;
+	}
+	return false;
 }
 
 // returns true if "chdir" was performed
@@ -31,29 +30,30 @@ exit_shell(char *cmd)
 //  2. cmd = ['c','d', '\0']
 
 
-int cd(char *cmd) {
-    if (strncmp(cmd, "cd", 2) != 0 || (cmd[2] != ' ' && cmd[2] != '\0')) {
-        return 0;
-    }
-
-    char *path = NULL;
-
-    if (cmd[2] == ' ' && cmd[3] != '\0') {
-        path = cmd + 3;
-    } else {
-        path = getenv("HOME");
-    }
-
-    if (chdir(path) == 0) {
-	    char cwd[BUFLEN];
-	    if (getcwd(cwd, sizeof(cwd)) != NULL)
-	    	snprintf(prompt, sizeof prompt, "(%s)", cwd);
-        return 1;
+int
+cd(char *cmd)
+{
+	if (strncmp(cmd, "cd", 2) != 0 || (cmd[2] != ' ' && cmd[2] != '\0')) {
+		return 0;
 	}
 
-    return 0;
-}
+	char *path = NULL;
 
+	if (cmd[2] == ' ' && cmd[3] != '\0') {
+		path = cmd + 3;
+	} else {
+		path = getenv("HOME");
+	}
+
+	if (chdir(path) == 0) {
+		char cwd[BUFLEN];
+		if (getcwd(cwd, sizeof(cwd)) != NULL)
+			snprintf(prompt, sizeof prompt, "(%s)", cwd);
+		return 1;
+	}
+	printf("No such file or directory\n");
+	return 0;
+}
 
 
 // returns true if 'pwd' was invoked
@@ -64,13 +64,13 @@ int cd(char *cmd) {
 int
 pwd(char *cmd)
 {
-    if (strcmp(cmd, "pwd") == 0){
-        char cwd[BUFLEN];
-        if (getcwd(cwd, sizeof(cwd)) != NULL)
-            printf("%s\n", cwd);
-        return true;
-    }
-    return false;
+	if (strcmp(cmd, "pwd") == 0) {
+		char cwd[BUFLEN];
+		if (getcwd(cwd, sizeof(cwd)) != NULL)
+			printf("%s\n", cwd);
+		return true;
+	}
+	return false;
 }
 
 // returns true if `history` was invoked
@@ -81,7 +81,7 @@ pwd(char *cmd)
 int
 history(char *cmd)
 {
-    // Your code here
+	// Your code here
 
-    return 0;
+	return 0;
 }
