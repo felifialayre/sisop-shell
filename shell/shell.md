@@ -24,11 +24,22 @@ La utilización de flags para este procedimiento es clave siendo que sin el mane
 
 ### Flujo estándar
 
----
+Responder: Investigar el significado de 2>&1, explicar cómo funciona su forma general
+Mostrar qué sucede con la salida de cat out.txt en el ejemplo.
+Luego repetirlo, invirtiendo el orden de las redirecciones (es decir, 2>&1 >out.txt). ¿Cambió algo? Compararlo con el comportamiento en bash(1).
+
+Cuando ponés “2>&1” en la shell, lo que estás diciendo es que el descriptor de error, o sea stderr (el número 2), se mande al mismo lugar que la salida estándar, o sea stdout (el número 1). Esto significa que tanto los errores como la salida normal van a aparecer en el mismo lado, ya sea un archivo o la terminal.
+En general, cuando hacés algo como “1>out.txt 2>&1”, primero redirigís stdout al archivo out.txt y después redirigís stderr a donde esté yendo stdout, que en ese momento ya es el archivo. Entonces, todo va al mismo lugar. Ver output_normal.png en la carpeta imagenes.
+Pero si lo hacés al revés, por ejemplo “2>&1 1>out.txt”, ahí pasa algo distinto. Primero redirigís stderr a donde esté stdout en ese instante (que es la terminal), y recién después cambiás stdout para que vaya al archivo. Eso quiere decir que el error sigue yendo a la terminal, mientras que la salida normal va al archivo. Ver output_invertido.png en la carpeta imagenes.
+Por eso el orden importa, y mucho, porque Bash o cualquier shell interpreta las redirecciones en el orden en que las escribís, y eso cambia completamente el resultado. Si querés que todo se junte en un solo archivo, tenés que escribir primero la redirección de stdout al archivo, y después la de stderr apuntando a stdout. Si lo escribís al revés, cada uno se va para donde quiere.
 
 ### Tuberías múltiples
 
----
+Responder: Investigar qué ocurre con el exit code reportado por la shell si se ejecuta un pipe
+¿Cambia en algo?
+¿Qué ocurre si, en un pipe, alguno de los comandos falla? Mostrar evidencia (e.g. salidas de terminal) de este comportamiento usando bash. Comparar con su implementación.
+
+El exit code reportado por la shell al ejecutar un pipeline cambia respecto a la ejecución de un único comando. En particular, la shell únicamente expone el código de salida del último comando del pipeline. Como consecuencia, si uno de los comandos intermedios falla, dicho error no se verá reflejado en el exit code global del pipeline, a menos que el comando que falla sea precisamente el último (ver pipes.png en la carpeta imagenes). En cambio, en nuestra implementacion aunque funciona la implementacion de pipes al igual que en la shell a la hora de retornar el exit code siempre retorna 0.
 
 ### Variables de entorno temporarias
 
@@ -39,7 +50,14 @@ En algunos de los wrappers de la familia de funciones de exec(3) (las que finali
 
 ### Pseudo-variables
 
----
+Investigar al menos otras tres variables mágicas estándar, y describir su propósito.
+Incluir un ejemplo de su uso en bash (u otra terminal similar).
+
+$$: Nos da el PID del proceso o de un script actual.
+$0: Nos da el nombre del script o proceso ejecutado.
+$!: Nos da el PID del último proceso ejecutado en segundo plano.
+
+Ver pseudo_variables.png en la carpeta imagenes.
 
 ### Comandos built-in
 
